@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: vpu-device-plugin
+  namespace: kube-system
+  labels:
+    app: vpu-device-plugin
+spec:
+  selector:
+    matchLabels:
+      app: vpu-device-plugin
+  template:
+    metadata:
+      labels:
+        app: vpu-device-plugin
+    spec:
+      containers:
+        - name: vpu-device-plugin
+          image: vpu-device-plugin:latest
+          imagePullPolicy: IfNotPresent
+          resources:
+            limits:
+              cpu: "1"
+              memory: "512Mi"
+            requests:
+              cpu: "1"
+              memory: "512Mi"
+          volumeMounts:
+            - name: device-plugin
+              mountPath: /var/lib/kubelet/device-plugins
+            - name: devices
+              mountPath: /dev
+      volumes:
+        - name: device-plugin
+          hostPath:
+            path: /var/lib/kubelet/device-plugins
+        - name: devices
+          hostPath:
+            path: /dev
